@@ -2,6 +2,8 @@ schema: spec-driven
 
 context: |
   herdr-voice adds local voice dictation to herdr-app (the Herdr desktop app). Herdr TUI is out of scope.
+  Linux is the first platform (X11 and Wayland, PipeWire/PulseAudio/ALSA); macOS follows; Windows is not planned.
+  The helper is Rust, shipped as one binary with no runtime dependencies beyond the system audio stack.
   The UI is a herdr-app mod: JavaScript on gpui-kit, run by the app. No DOM, HTML/CSS, Node APIs or setTimeout.
   The installed herdr.d.ts and gpui-kit.d.ts in ~/.config/herdr-app are the API truth; every mod change passes `herdr-app check`.
   Transcription runs locally with OpenAI's open Whisper models; audio never leaves the machine by default.
