@@ -1,67 +1,74 @@
 # Tasks
 
-## 1. Scaffolding
+Depends on `add-repo-foundation` (workspace, dev shell, CI, schema tooling, release pipeline).
 
-- [ ] 1.1 Add `flake.nix` with a dev shell (Rust stable, cmake, clang, pkg-config, alsa-lib, herdr-core `hc`) and verify `nix develop -c cargo --version` works
-- [ ] 1.2 Create the Cargo crate `herdr-voice` with the module layout from design.md and a `version --json` command returning `{version, protocol: 1}`; verify `cargo run -- version --json` prints it
-- [ ] 1.3 Add CI (GitHub Actions) running `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test`; verify it passes on a push
+## 1. Protocol
 
-## 2. Helper contract, config and state
+- [ ] 1.1 Define protocol 1.0.0 types in `earful-proto` (hello, dictation.*, events.*, result.*, config.*, models.*, service.stop, State, outcome codes); generate the schema; verify `just schema` is clean
+- [ ] 1.2 Generate the TS client from the schema and add a round-trip test against a fake server
 
-- [ ] 2.1 Implement the JSON output envelope (`ok`, `error.code`, `error.message`) for every command; unit-test that failures never include transcript text
-- [ ] 2.2 Implement `config get/set` with validation (vocabulary ≤100 terms of ≤80 chars, rule lengths, unique sources, limit range) and atomic writes to `config.toml`; unit-test validation and atomicity
-- [ ] 2.3 Implement the private runtime folder (0700, owner check, no symlinks), atomic `state.json` writes and `last.json` (0600); unit-test permissions and rejection of an unsafe folder
-- [ ] 2.4 Implement single-replacement-pass rules (case-insensitive, whole words, longest first, no cascade); unit-test the spec scenario `cloud code → Claude Code` with the cascading rule present
-- [ ] 2.5 Document the CLI contract in `docs/helper-cli.md` and verify every documented command exists in `--help`
+## 2. Service shell
 
-## 3. Models
+- [ ] 2.1 `earful serve`: single instance (flock), WebSocket on `127.0.0.1:0`, `connection.json` 0600 in a 0700 runtime folder, JSON-RPC one message per frame, `hello` with token, features and sinks, `Host` and `Origin` checks; test handshake, `protocol_too_old`, `protocol_too_new`, no token, wrong token, foreign origin and host, a second instance exiting
+- [ ] 2.2 CLI as a WebSocket client that starts the service only for commands that need it (spawn detached, retry 2 s), `earful service connect --json`, `earful service stop [--now]`, output and errors per ADR 0004 (text, TOON, `--json`), passing `cli-check`; `version --json` without starting; test the first-request scenario and two concurrent starts
+- [ ] 2.3 Event subscriptions (`state`, `level`, `result`, `models`); test 250 ms publication and that no state files are written
+- [ ] 2.4 Idle exit with connected clients (connections closed), replacing a connection file left by a crash; test both
 
-- [ ] 3.1 Add the model catalogue (tiny/base/small/medium, `.en` variants, sizes, URLs, SHA-256) and `models list --json`; verify it lists sizes and the `base` default
-- [ ] 3.2 Implement `models install <name>` (HTTPS download to `.partial`, progress lines, checksum, rename) and `models use/remove`; test checksum failure deletes the file using a local HTTP fixture
-- [ ] 3.3 Verify with a real download of `tiny` that install, verification and selection work end to end
+## 3. Config and models
+
+- [ ] 3.1 `config.toml` (model, language, vocabulary, rules, limit) with validation, atomic writes, `busy` while active; test invalid values and the busy case
+- [ ] 3.2 Model catalogue with checksums; `models.install` with `.partial` + verify + progress; test a corrupted download
+- [ ] 3.3 Missing-model reporting in `State.needs`; test
 
 ## 4. Recording and transcription
 
-- [ ] 4.1 Implement cpal capture (default device, mono, resample to 16 kHz) into memory with start/stop; verify by a 3 s capture on a Linux desktop reporting non-zero RMS
-- [ ] 4.2 Implement transcription with whisper-rs (selected model, language or auto, vocabulary as initial prompt); verify on bundled WAV fixtures (English, Spanish) that the expected words appear
-- [ ] 4.3 Implement silence detection (energy gate plus no-speech probability); verify a silent fixture yields `no_speech` and a speech fixture does not
-- [ ] 4.4 Add a `transcribe <wav>` debug command for fixtures only, and verify no command writes audio to disk (test the runtime folder after a session)
+- [ ] 4.1 cpal capture to memory, 16 kHz resample, RMS levels at 10 Hz as `event.level`; test with a fake input stream
+- [ ] 4.2 whisper-rs transcription with vocabulary prompt and language; model warm across sessions; test with a short WAV fixture
+- [ ] 4.3 Silence detection (energy gate + no-speech probability) → `no_speech`; test with silence and speech fixtures
+- [ ] 4.4 Replacement rules (single pass, whole words, raw kept); test the cascading case
 
-## 5. Terminal insertion
+## 5. Sessions
 
-- [ ] 5.1 Implement the herdr-core client over `hc connect`: hello framed, frame codec, `terminal.get`, `terminal.attach` at the current size, CLOSE; unit-test the frame codec against the schema README layout
-- [ ] 5.2 Implement bracketed-paste detection from the first paint, sanitising (drop controls except `\n`, `\t`), the 64 KiB limit and the single-line plain-input fallback; unit-test each rule including ESC from a replacement
-- [ ] 5.3 Add a test program that enables or disables bracketed paste and records the bytes it receives; integration-test against a real `hc` that a paste arrives once, wrapped, with no CR/LF submit, and that the terminal size is unchanged
-- [ ] 5.4 Integration-test target safety: an exited terminal keeps the text (`target_gone`), and focus elsewhere does not change the target
+- [ ] 5.1 Session state machine with start/finish/cancel, `busy` naming the owner, finish/cancel from any client; test transitions
+- [ ] 5.2 Recording limit with 30 s warning state; test with a short limit
+- [ ] 5.3 Last result in `last.json` (0600), `result.last`, `result.copy`, `result.deliver`, clear; test permissions and `no_result`
+- [ ] 5.4 Failure handling: microphone errors → `error_mic`, inference errors → `error_model`; test that the mic is released
 
-## 6. Dictation sessions
+## 6. Sinks
 
-- [ ] 6.1 Implement `start --terminal <t>`: the lock, a detached session process, the control socket, model loading in parallel with recording, and the state `recording`; verify `state.json` shows `recording` within 500 ms
-- [ ] 6.2 Implement `stop`, `cancel`, the recording limit with a 30 s warning, and the flow transcribing → inserting → idle; integration-test cancel during transcription inserts nothing
-- [ ] 6.3 Implement crash repair in `status` (socket gone while active → `error`) and the microphone-unavailable error; test both
-- [ ] 6.4 Implement `retry` (original terminal only) and `copy` / `copy --raw` with arboard, and `clear`; test that retry refuses a different terminal
-- [ ] 6.5 Document session states and outcome codes in `docs/helper-cli.md`; verify against the implemented enum
+- [ ] 6.1 Sink trait with `check` at start and `deliver`; `return` and `clipboard` sinks; test `target_not_found` and `clipboard_unavailable`; clipboard fallback for `target_gone`, `insert_failed` and `too_large`, never pressing Enter
+- [ ] 6.2 `herdr-terminal` sink behind `sink-herdr`: hc connect, framed attach at current size, bracketed-paste detection, sanitising, 64 KiB, plain typing with line breaks joined when bracketed paste is off; unit-test framing and sanitising
+- [ ] 6.3 Integration test against a real herdr-core: paste into a shell and into a fake agent; assert no CR and no resize; remote address case if available
 
-## 7. herdr-app mod
+## 7. herdr-voice mod
 
-- [ ] 7.1 Create `mods/herdr-voice/` (mod.json with palette entries, main.js status control reading `state.json` via `watchFolder`); verify `herdr-app check mods/herdr-voice` passes
-- [ ] 7.2 Wire toggle/cancel through `nextCommand()` and the button, passing `focused().terminal` to `start`, and show "Focus a terminal to dictate" otherwise; verify by hand in herdr-app
-- [ ] 7.3 Show the recording clock from `started_at` and outcome toasts with `notify()` (none on success); verify each outcome code maps to a message
-- [ ] 7.4 Build the popup: last result actions, model and language pickers, vocabulary, rules, limit, save disabled while active; verify that saving changes the next dictation
-- [ ] 7.5 Add helper detection (missing, too old, no model) with setup guidance; verify by removing the helper from PATH
-- [ ] 7.6 Pick a free default key from herdr-app's shipped `keys.json`, put it in `mods/herdr-voice/keys.json` and document it; verify it does not clash with the defaults
+- [ ] 7.1 Mod skeleton (`place: none`, palette entries, keys.json suggestion); binary resolution (PATH ≥ protocol, else data folder, else setup); connection through `earful service connect --json` and `WebSocket.connect`, reconnecting on the next press after the service exits; `herdr-app check` passes
+- [ ] 7.2 Inline mic: idle, recording (× meter ■), last-30-seconds countdown, transcribing spinner, check mark, badges (setup, kept, error), dimmed when no terminal; transitions; screenshots of each state
+- [ ] 7.3 Level meter from `event.level`, paused while the window is hidden; verify rate and idle silence
+- [ ] 7.4 Toggle via key, click and palette; start with sink `herdr-terminal` and `focused().terminal`; "Focus a terminal to dictate"; `busy` notification naming the other app
+- [ ] 7.5 Outcome notifications (none on success or cancel); popup with last result actions and settings (save disabled while active)
+- [ ] 7.6 Setup: one-click Earful install from `earful.lock.json` (curl, sha256sum, unpack, version check), update when too old, model pick and download progress
+- [ ] 7.7 Mic placement: "Add the mic" via `layout.set`; built-in layouts via `layout.clone` then `layout.set`; "Remove the mic"; verify on main and on a personal layout
 
-## 8. Packaging and release
+## 8. Release
 
-- [ ] 8.1 Embed the mod in the binary and implement `install-mod` (refuse to overwrite a foreign folder, print the key binding, run `herdr-app check`); test the refusal case
-- [ ] 8.2 Add the Nix package output and a GitHub Actions release for Linux x86_64 and aarch64; verify that the release binaries run `version --json` on both architectures
-- [ ] 8.3 Write `README.md` install and usage, `RECIPE.md` in herdr's recipe format, and capture `preview.png`; verify a fresh agent can follow the install section
-- [ ] 8.4 File a herdr-core feature request for a non-submitting `terminal.paste` method, linking this project
+- [ ] 8.1 First Earful release through the foundation pipeline; fill `earful.lock.json`; verify the mod installs it on a clean user account
+- [ ] 8.2 README install and usage for both pieces, `RECIPE.md`, `preview.png`; verify a fresh agent can follow it
+- [ ] 8.3 File the herdr-core `terminal.paste` request and the herdr-app mod-slot request
 
-## 9. Integration check
+## 9. Test mode and real-model tests
 
-- [ ] 9.1 On a Linux desktop with herdr-app: fresh install from the release binary, dictate into Claude Code, Codex and a plain shell; confirm nothing is submitted, multi-line text stays one draft, and idle runs no processes
+- [ ] 9.0 Earful `test-mode` build feature (ADR 0018): audio from a WAV file or silence, scripted transcription (text, no speech, error) with delays, script format in Earful's `CONTRIBUTING.md`; off in release builds (`cargo tree` check); test that scripted and real input reach the same outcomes for no speech, error and success
+- [ ] 9.0a Real-model tests in `modules/earful/tests/models/` per design 16: English and German fixtures with word error rate limits for `tiny` and `base`, vocabulary hints, silence, a recording longer than one chunk, missing/corrupt/wrong-checksum model, a cut and resumed download, microphone lost mid-recording (fake device), cancel during transcription, service killed during transcription; fill `PATHS`
 
-## Workflow follow-up
+## 10. Journeys (ADR 0018)
 
-- Archive the change after the integration check passes and the repo is published with the `herdr-mod` topic.
+- [ ] 10.1 Journey J1.1 "Dictate into an agent" as Playwright tests in `modules/herdr-voice/tests/journeys/`; regenerate its storyboard
+- [ ] 10.2 Journey J1.2 "Install, first run and practice"; paths: PATH Earful reused, download and checksum failure, model pick, practice heard and not heard
+- [ ] 10.3 Journey J1.3 "When it can't paste as is"; paths: pasted, no speech, pane closed with "Copied to clipboard", no clipboard with "Couldn't copy · text kept", line breaks joined
+- [ ] 10.4 Journey J1.4 "Microphone, model and service problems"
+- [ ] 10.5 Journey J1.5 "Time limit, key in another pane, settings"
+
+## 11. End-to-end check
+
+- [ ] 11.1 On a clean Linux account: install the mod from its folder, run setup, dictate into Claude Code, cancel one, dictate into a pane that closes, and confirm each outcome matches the specs

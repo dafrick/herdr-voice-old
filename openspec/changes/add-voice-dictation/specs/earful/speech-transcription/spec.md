@@ -23,30 +23,30 @@ verification SHALL NOT be used.
 
 #### Scenario: First setup
 - **GIVEN** no model is installed
-- **WHEN** the person runs setup and picks a model
-- **THEN** the model is downloaded with visible progress, verified and selected
+- **WHEN** a client asks to install a model
+- **THEN** the model is downloaded with progress events, verified and selected
 
 #### Scenario: Corrupt download
 - **GIVEN** a downloaded model does not match its checksum
-- **THEN** the file is deleted, setup reports the failure and no model is selected
+- **THEN** the file is deleted, the install request fails with the reason and no model is selected
 
 ### Requirement: Model choice
 The system SHALL offer at least the `tiny`, `base`, `small` and `medium` Whisper sizes in multilingual and
-English-only variants where they exist, show each one's download size, and default to `base`.
+English-only variants where they exist, list each one's download size, and default to `base`.
 
 #### Scenario: Switch model
 - **GIVEN** two models are installed
-- **WHEN** the person selects the other one
-- **THEN** the next dictation uses it, without restarting herdr-app
+- **WHEN** a client selects the other one
+- **THEN** the next dictation uses it, without restarting the service or any client
 
 ### Requirement: Missing model is explained
-The system SHALL refuse to start a dictation when no usable model is installed, and SHALL point the
-person to setup.
+The system SHALL refuse to start a dictation when no usable model is installed, with an error saying a model
+is needed.
 
 #### Scenario: No model
 - **GIVEN** no model is installed
-- **WHEN** the person toggles dictation
-- **THEN** no recording starts and the person is offered setup
+- **WHEN** a client requests a start
+- **THEN** no recording starts and the request fails with `error_model`, saying a model is needed
 
 ### Requirement: Language
 The system SHALL transcribe in a configured language, or detect the language when set to automatic.
