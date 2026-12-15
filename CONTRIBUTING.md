@@ -23,15 +23,38 @@ shell, the `justfile`, CI and the checks described below. Until then the only ch
 
 ## Development environment
 
-Everything runs in one Nix environment, the same one CI uses (ADR 0019). Pick one of two ways in:
+Everything runs in one Nix environment, the same one CI uses (ADR 0019). `flake.nix` defines it and `flake.lock`
+pins it. Pick one of two ways in:
 
-- **Dev container** (leaves your machine untouched): open the repo in its dev container (VS Code, Codespaces or
-  `devcontainer up`). It installs Nix and enters the environment. On a Linux host, use the `linux-hardware`
-  variant to pass in the GPU and the microphone for real dictation.
-- **On the host**: install Nix with flakes, then `nix develop` (or `direnv allow`). Tools live in the Nix store,
-  not your system. Recipes that start Earful or herdr-app keep their files under `.dev/` in the working tree;
-  `just dev-clean` removes them.
+- **Dev container** (leaves your machine untouched): open the repo in its dev container (VS Code "Reopen in
+  Container", Codespaces, or `devcontainer up --workspace-folder .`). It installs Nix, builds the environment once
+  (`nix develop --command true`) and opens every terminal in `nix develop`. The Nix store is kept in the
+  `herdr-voice-nix` volume. On a Linux host, use the `linux-hardware` variant
+  (`.devcontainer/linux-hardware/devcontainer.json`), which passes in `/dev/dri` and your PipeWire socket for real
+  dictation; if your render node belongs to a group the container lacks, add `--group-add=<gid>` as its comment says.
+- **On the host**: install Nix with flakes enabled, then run `nix develop` in the repo, or `direnv allow` once to
+  enter it on `cd` (`.envrc` holds `use flake`). Tools live in the Nix store, not your system. Recipes that start
+  Earful or herdr-app keep their files under `.dev/` in the working tree (`$HERDR_VOICE_DEV_DIR`); `just dev-clean`
+  removes them.
 
+> **Known issue:** the repository uses Git's SHA-256 object format, which Nix's built-in Git support cannot open yet
+> (`unknown object format 'sha256'`). Until that is resolved, use `nix develop path:.` (and `nix flake check
+> path:.`); `path:` copies the whole working tree into the Nix store, so keep build output small or out of the tree.
+
+The shell provides:
+
+- Rust (from `rust-toolchain.toml`, with rustfmt and clippy), libclang for bindgen (`LIBCLANG_PATH`), cmake and
+  pkg-config; ALSA, the Vulkan headers and loader, and shaderc (`glslc`) for the Vulkan build.
+- Node 24 and pnpm; JavaScript tools such as Playwright Test come from the pnpm lock file, never Playwright's
+  browsers.
+- just, cargo-deny, cargo-vet, gitleaks, zizmor, lefthook and openspec.
+- For journeys (Linux only): herdr-app and herdr-core (also as `hc`) at the pinned releases, Weston, Xwayland,
+  ImageMagick, ffmpeg, uv with the shell's Python, and Mesa's lavapipe, a CPU Vulkan driver whose ICD file is in
+  `$EARFUL_JOURNEY_VK_ICD`. Journey recipes set `VK_ICD_FILENAMES` to it; the shell itself leaves your GPU driver
+  alone.
+- `DO_NOT_TRACK=1` and `HERDR_TELEMETRY=0`, so nothing run from it sends telemetry.
+
+On macOS (Apple Silicon) the shell has the build and check tools but not ALSA, herdr-app or the journey tools.
 User journeys (ADR 0018) need Linux; on macOS and Windows, run them in the dev container.
 
 ## Contributor journeys
