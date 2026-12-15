@@ -51,7 +51,7 @@ dictation SHALL insert nothing, even if transcription finishes afterwards.
 #### Scenario: Cancel during transcription
 - **GIVEN** a dictation is `transcribing`
 - **WHEN** the person cancels
-- **THEN** the state becomes `idle`, nothing is inserted and no result is kept
+- **THEN** the session ends, nothing is inserted and no result is kept
 
 ### Requirement: Recording limit
 The system SHALL stop recording automatically at the configured limit (default 5 minutes) and
@@ -130,7 +130,7 @@ no session.
 #### Scenario: Microphone fails to open
 - **GIVEN** an input device exists but cannot be opened
 - **WHEN** a client requests a start
-- **THEN** the state becomes `error` with outcome `error_mic` naming the device
+- **THEN** the session ends with outcome `error_mic` naming the device
 
 #### Scenario: Crash while recording
 - **GIVEN** the service crashed while `recording`
