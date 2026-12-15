@@ -26,7 +26,7 @@ every later change small and checkable.
   checksums, all-or-nothing.
 - Placeholders that compile: an `earful` binary that answers `version --json`, an empty protocol crate with the
   schema generator, a mod that passes `herdr-app check` and draws nothing.
-- Project files: MIT licence, `SECURITY.md`, issue and pull request templates (with a security review item), and
+- Project files: the Apache-2.0 licence, `SECURITY.md`, issue and pull request templates (with a security review item), and
   `CODEOWNERS` per module, merged into `.github/CODEOWNERS` by `just codeowners-gen`, plus owners for sensitive
   paths (ADR 0003). `module-check` keeps modules from reaching into one another.
 - Documents (ADR 0003): `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and a one-line `CLAUDE.md` at the root and in

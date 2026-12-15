@@ -118,7 +118,7 @@ a major bump for anything removed, renamed or changed in type, a minor bump for 
 
 ### Requirement: Dependency policy
 The checks SHALL reject dependencies with known security advisories or with licences outside an allow-list
-compatible with MIT distribution.
+compatible with Apache-2.0 distribution.
 
 #### Scenario: GPL dependency
 - **WHEN** a change adds a dependency under GPL-3.0

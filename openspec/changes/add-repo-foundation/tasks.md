@@ -3,7 +3,7 @@
 ## 1. Layout and project files
 
 - [ ] 1.1 Create the layout from `docs/architecture.md` (`modules/earful/` workspace with three crates, clients/ts, schema; `modules/herdr-voice/mod/`; `modules/clerical/`; docs); verify `cargo build` succeeds
-- [ ] 1.2 Add LICENSE (MIT), SECURITY.md, issue templates and a PR template with a security review item
+- [ ] 1.2 Keep the Apache-2.0 LICENSE; add SECURITY.md, issue templates and a PR template with a security review item
 - [ ] 1.3 Add a `CODEOWNERS` in each module and `.github/CODEOWNERS` with the shared paths (`docs/adrs/`, `openspec/`, `.github/`, justfiles, lock files, security settings) and a generated module section; add `just codeowners-gen` (design 2f, ADR 0003)
 - [ ] 1.4 Add README.md, CONTRIBUTING.md (including the manual non-Nix setup), AGENTS.md and CLAUDE.md (`@AGENTS.md`) at the root, and in each module (ADR 0003), with the module context from design 2e
 - [ ] 1.5 Add `scripts/check/docs`: every module has its five files, CLAUDE.md is only the pointer, `.github/CODEOWNERS` matches the generator, links resolve; run it in `just check`; verify with a missing file and a stale CODEOWNERS
