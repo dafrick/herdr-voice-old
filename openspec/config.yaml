@@ -1,17 +1,20 @@
 schema: spec-driven
 
 context: |
-  herdr-voice adds local voice dictation to herdr-app (the Herdr desktop app). Herdr TUI is out of scope.
-  Linux is the first platform (X11 and Wayland, PipeWire/PulseAudio/ALSA); macOS follows; Windows is not planned.
-  The helper is Rust, shipped as one binary with no runtime dependencies beyond the system audio stack.
-  The UI is a herdr-app mod: JavaScript on gpui-kit, run by the app. No DOM, HTML/CSS, Node APIs or setTimeout.
-  The installed herdr.d.ts and gpui-kit.d.ts in ~/.config/herdr-app are the API truth; every mod change passes `herdr-app check`.
-  Transcription runs locally with OpenAI's open Whisper models; audio never leaves the machine by default.
-  Dictated text is inserted into the terminal where recording started and is never submitted: no Enter, ever.
-  Talk to terminals only through herdr-core's documented API (hc connect / OpenRPC schema, framed terminal.attach).
-  Never use `hc send` or terminal.send for dictation: they press Enter.
+  Whole-repo context only (ADR 0001); what one module needs is in that module's CONTRIBUTING.md and AGENTS.md.
+  The repo is a modular monolith (ADR 0003): every folder in modules/ is a separately released module. Earful
+  (modules/earful/) is a UI-agnostic local dictation service in Rust; herdr-voice (modules/herdr-voice/) is a
+  herdr-app mod and Earful's first client; clerical (modules/clerical/) is a general CLI checker. Modules use one
+  another only through published interfaces. docs/architecture.md holds
+  the principles, decisions and interfaces; a change that departs from it updates it. ADRs are in docs/adrs/.
+  Specs are grouped by module: openspec/specs/<module>/<capability>/, and openspec/specs/repo/ for the whole repo.
+  Behaviour that crosses modules is split into one capability per module.
+  Earful knows no UI: every client uses the documented protocol. Only the herdr-terminal sink and the mod know
+  about herdr.
+  Linux first (X11 and Wayland, PipeWire/PulseAudio/ALSA); macOS next; Windows later. Herdr TUI is out of scope.
+  Dictated text is submitted only when the person asks for it (ADR 0012).
   Theyisuskill/herdr-voice (MIT) is a reference for ideas only; do not copy its code.
-  Mods run programs with the user's privileges: keep transcripts and audio out of logs and remove temp audio after use.
+  Keep transcripts and audio out of logs; tests use synthetic audio and text only.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
