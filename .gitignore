@@ -1,0 +1,6 @@
+# Nix and direnv
+/result
+/result-*
+/.direnv/
+# Runtime files of recipes that start Earful or herdr-app (design 2i)
+/.dev/
