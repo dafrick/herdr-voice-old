@@ -1,6 +1,6 @@
 # 0006. Separate the dictation service from the UIs
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Authors: @dafrick
 - Scope: `**`

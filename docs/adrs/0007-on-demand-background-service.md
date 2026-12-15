@@ -1,6 +1,6 @@
 # 0007. Run Earful as an on-demand, per-user background process
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Authors: @dafrick
 - Scope: `modules/earful/**`

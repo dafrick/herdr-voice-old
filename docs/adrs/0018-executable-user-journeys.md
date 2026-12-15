@@ -1,6 +1,6 @@
 # 0018. Write user journeys as tests and generate the storyboards from them
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 - Authors: @dafrick
 - Scope: `modules/**`, `openspec/changes/**`

@@ -1,6 +1,6 @@
 # 0012. Fix the target at start and submit only when asked
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 - Authors: @dafrick
 - Scope: `modules/earful/**`

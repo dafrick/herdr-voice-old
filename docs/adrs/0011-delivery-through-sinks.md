@@ -1,6 +1,6 @@
 # 0011. Deliver text through sinks the client chooses
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Authors: @dafrick
 - Scope: `modules/earful/**`

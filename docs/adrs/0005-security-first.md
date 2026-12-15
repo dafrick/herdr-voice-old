@@ -1,6 +1,6 @@
 # 0005. Build security in from the start
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Authors: @dafrick
 - Scope: `**`

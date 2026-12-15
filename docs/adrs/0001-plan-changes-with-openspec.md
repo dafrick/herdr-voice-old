@@ -1,6 +1,6 @@
 # 0001. Plan and record every change with OpenSpec
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Authors: @dafrick
 - Scope: `**`

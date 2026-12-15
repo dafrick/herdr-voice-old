@@ -1,6 +1,6 @@
 # 0008. Write Earful in Rust as one binary that is both CLI and service
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Authors: @dafrick
 - Scope: `modules/earful/**`

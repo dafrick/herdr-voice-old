@@ -1,6 +1,6 @@
 # 0019. Run everything locally and in CI in one Nix environment, through just
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 - Authors: @dafrick
 - Scope: `**`

@@ -1,6 +1,6 @@
 # 0015. Build the engine as a staged pipeline over a list of sessions
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Authors: @dafrick
 - Scope: `modules/earful/**`

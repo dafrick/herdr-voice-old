@@ -1,6 +1,6 @@
 # 0009. Offer one protocol over a local WebSocket and a CLI
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Authors: @dafrick
 - Scope: `modules/earful/**`

@@ -1,6 +1,6 @@
 # 0002. Enforce mechanical rules with blocking checks and judgment calls with review
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Authors: @dafrick
 - Scope: `**`

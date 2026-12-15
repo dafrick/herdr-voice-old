@@ -1,6 +1,6 @@
 # 0010. Define the protocol schema-first and version it with checked semver
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 - Authors: @dafrick
 - Scope: `modules/earful/**`

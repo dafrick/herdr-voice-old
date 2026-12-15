@@ -1,6 +1,6 @@
 # 0013. Keep dictation local and private by default
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Authors: @dafrick
 - Scope: `**`

@@ -1,6 +1,6 @@
 # 0017. Target Linux first, with GPU through Vulkan and CPU fallback
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Authors: @dafrick
 - Scope: `modules/earful/**`

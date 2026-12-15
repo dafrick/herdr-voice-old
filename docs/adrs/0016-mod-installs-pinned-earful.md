@@ -1,6 +1,6 @@
 # 0016. Let the mod install a pinned, verified Earful; prefer a suitable one on PATH
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Authors: @dafrick
 - Scope: `modules/herdr-voice/**`
