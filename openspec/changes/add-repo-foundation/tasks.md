@@ -46,11 +46,11 @@
 - [ ] 4.1 Earful release workflow (matrix, SHA256SUMS, schema asset, all-or-nothing); verify with a pre-release tag
 - [ ] 4.2 Mod release workflow with `lock-check`; verify with a pre-release tag
 - [ ] 4.3 Placeholders: `earful version --json`, `Hello` type, empty mod; verify the pre-release binaries print the tag's version
-- [ ] 4.4 Load the Vulkan loader at run time, not as a link dependency (ADR 0017); verify the Vulkan release binary starts and falls back to CPU on a machine without `libvulkan.so.1`
+- [ ] 4.4 One tarball per architecture with the CPU and Vulkan builds (design 5, `add-voice-dictation` design 5); verify the tarball starts on CPU on a machine without `libvulkan.so.1`
 
 ## 5. Architecture decision records
 
-- [ ] 5.1 Add `docs/adrs/template.md` and ADRs 0000–0019 from the planning branch
+- [ ] 5.1 Add `docs/adrs/template.md` and ADRs 0000–0019 (already in the repo)
 - [ ] 5.2 `just adr-new "Title"`: copy the template to the next number, fill title, date and status Proposed, print the path
 - [ ] 5.3 `just adr-list [path] [--verbose] [--json]` per design 2a: number, status and title by default; verbose adds the other fact lines and the summary; with a path, only records whose scope covers it; verify on fixtures
 - [ ] 5.4 `just adr-check` in `just check` per ADR 0000 and the "ADR check cases" requirement: sections and fact lines in order, file name matches number, summary one sentence of at most 100 words, valid status and no Proposed, Supersedes and Superseded by match, Overrides point to broader records, Authors are GitHub handles, Enforced by names existing checks, scopes valid and matching, links resolve; verify each with a failing fixture

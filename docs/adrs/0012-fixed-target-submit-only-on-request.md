@@ -12,11 +12,10 @@
 ## Summary
 
 In the context of dictated text landing in coding agents and shells, facing the risk of text going to the wrong
-place or being sent before the person checked it, we decided that the target is fixed when a dictation starts,
-that text never goes to whatever has focus instead, and that nothing is submitted unless the person asked for it
-for that dictation, and that text which cannot be inserted falls back to the clipboard with a visible message, and
-not following focus nor auto-submitting by default, to achieve predictable, safe delivery, accepting that a
-fallback replaces what was on the clipboard.
+place or being sent before the person checked it, we decided that the target is fixed at start, that text never
+goes to whatever has focus, that nothing is submitted unless asked for that dictation, and that text which cannot
+be inserted goes to the clipboard with a visible message, and not following focus nor auto-submitting, to achieve
+predictable, safe delivery, accepting that a fallback replaces what was on the clipboard.
 
 ## Context
 

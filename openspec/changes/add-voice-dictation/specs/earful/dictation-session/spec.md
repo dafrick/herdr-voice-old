@@ -67,8 +67,9 @@ transcribe what was captured. It SHALL publish the remaining time so clients can
 - **THEN** the state events carry the remaining seconds
 
 ### Requirement: Observable session state
-The system SHALL expose the current state (`idle`, `starting`, `recording`, `transcribing`, `delivering`,
-`error`) as a list of sessions, each with its id, owning client, the recorded time, the limit, a target label, and the outcome code of the last dictation, without transcript text, so clients can show them without polling on a timer.
+The system SHALL expose its state as a list of sessions, each with its id, state (`starting`, `recording`,
+`transcribing`, `delivering`), owning client, recorded time, limit and target label, plus the last outcome, without
+transcript text, so clients need no timer polling. Idle is an empty list.
 
 #### Scenario: Service crash
 - **GIVEN** a client is connected while a dictation is recording
@@ -116,7 +117,7 @@ or to another one.
 - **THEN** the kept text is deleted and later copy or deliver requests fail with `no_result`
 
 ### Requirement: Failures leave a clean state
-The system SHALL return to `idle` or `error` with an outcome code naming the problem when recording,
+The system SHALL end the session, leaving it idle, with an outcome code naming the problem when recording,
 transcription or delivery fails, and SHALL release the microphone. After a service crash, clients that were
 connected SHALL report the dictation as lost with `error_internal`, and the next start of the service SHALL show
 no session.
@@ -124,7 +125,7 @@ no session.
 #### Scenario: No microphone
 - **GIVEN** the machine has no input device
 - **WHEN** a client requests a start
-- **THEN** the state becomes `error` with outcome `error_no_mic` and the next start can try again
+- **THEN** no session remains, the last outcome is `error_no_mic`, and the next start can try again
 
 #### Scenario: Microphone fails to open
 - **GIVEN** an input device exists but cannot be opened

@@ -158,8 +158,10 @@ release and fails when anything there is missing or changed in type in the new o
 skipped.
 
 ### 5. Release workflows
-- `earful-v*` tags: matrix `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` (native ARM runner), and
-  `x86_64` with `--features vulkan`. Built on an older glibc base (Ubuntu 22.04 runners) so the only runtime
+- `earful-v*` tags: matrix `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` (native ARM runner), each
+  built twice, without and with `--features vulkan`, and packed into one tarball per architecture (ADR 0017). The
+  Vulkan build links `libvulkan.so.1`, so the CPU binary is the entry point and hands over to the Vulkan one only
+  when the loader loads and a device starts (`add-voice-dictation` design 5). Built on an older glibc base (Ubuntu 22.04 runners) so the only runtime
   dependency is `libasound.so.2`. One job collects all artifacts, writes `SHA256SUMS`, attaches the schema, and
   creates the release only if every matrix job passed.
 - `herdr-voice-v*` tags: `lock-check`, then a zip of the mod folder plus `RECIPE.md` and `preview.png`.

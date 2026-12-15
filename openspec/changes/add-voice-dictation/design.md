@@ -45,6 +45,10 @@ for `event.level`.
 
 ### 5. Whisper through whisper-rs
 whisper.cpp statically linked; vocabulary becomes the initial prompt; features `vulkan` and `cuda` for GPU builds.
+The `vulkan` feature links `libvulkan.so.1` (whisper-rs 0.16), so a release tarball carries two binaries: `earful`
+(CPU, the entry point) and `libexec/earful-vulkan`. Before loading a model, `earful serve` probes the loader with
+`dlopen` and a device check in a child process; if both work it execs `earful-vulkan serve`, else it stays on CPU
+and reports the backend in `hello`. This keeps ADR 0017's one download and optional loader.
 Silence: an energy gate before inference, then whisper's no-speech probability. Each kind of model runs on its own
 worker thread, fed by the pipeline (13).
 
