@@ -144,6 +144,14 @@ headless. If headless checking turns out to be
 impossible, fall back to type-checking `main.js` against the pinned `herdr.d.ts` / `gpui-kit.d.ts` with `tsc
 --checkJs` and run `herdr-app check` locally before release. [TO VERIFY in task 3.2]
 
+### 3a. Repository settings (applied 2026-12-15)
+The `main` ruleset requires a pull request with one approving code owner review, linear history, squash or rebase
+merges, no force pushes or deletion, and one status check named `required` from GitHub Actions. Repository admins
+may bypass it for pull requests only; while the code owner is the only person, the coordinator merges this way
+after an agent review is posted as a comment. Secret scanning with push protection, private vulnerability
+reporting and Dependabot alerts are on; workflow tokens are read-only and cannot approve pull requests. Merged
+branches are deleted.
+
 ### 4. Schema compatibility check
 `earful-proto` exports the schema as JSON. `compat-check` downloads the schema asset of the latest `earful-v*`
 release and fails when anything there is missing or changed in type in the new one. Before the first release it is
